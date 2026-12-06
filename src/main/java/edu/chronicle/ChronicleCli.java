@@ -33,9 +33,26 @@ public final class ChronicleCli {
                 break;
             case "list":
                 if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                    if (args[1].equals("--limit") && args.length == 3) {
+                        int n;
+
+                        try {
+                            n = Integer.parseInt(args[2].trim());
+                            if (n < 1) {
+                                throw new IllegalArgumentException("incorrect limit size (must be > 0)");
+                            }
+                        } catch (NumberFormatException e) {
+                            throw new IllegalArgumentException("incorrect limit size format");
+                        }
+
+                        journal.listLimit(n).forEach(System.out::println);
+
+                    } else {
+                        throw new IllegalArgumentException("invalid argument for 'list' command");
+                    }
+                } else {
+                    journal.list().forEach(System.out::println);
                 }
-                journal.list().forEach(System.out::println);
                 break;
             case "search":
                 if (args.length != 2) {
